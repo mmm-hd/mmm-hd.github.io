@@ -3,23 +3,16 @@ title: Projects
 layout: base
 ---
 
-## Lorem Ipsum Dolor
+## Mathematical Foundations and Computational Methods
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna 
-aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.
+### Multilevel Optimization
 
+### Information Geometry and Bregman Methods
 
-### Sit Amet Consectetur
+### Assignment Flows and Generative Models
 
-**Aliquam**: Purus sit amet volutpat
+## Applications and Computational Medicine
 
-Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. 
-Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+### Mathematical Imaging and Inverse Problems
 
-
-### Adipiscing Elit Pellentesque
-
-**Aliquam**: Habitant morbi tritique
-
-Nisl purus in mollis nunc sed id semper risus. Vitae suscipit tellus mauris a diam maecenas sed enim. 
-Facilisis volutpat est velit egestas dui id ornare.
+### Multimodal Biomedical Data Analysis
