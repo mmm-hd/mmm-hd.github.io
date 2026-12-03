@@ -3,13 +3,9 @@ title: Home
 layout: base
 ---
 
-We develop mathematical models and optimization methods for multimodal data fusion at the interface of data science, machine learning, and computational medicine.
+We develop mathematical models and computational methods at the interface of mathematical optimization, data science and computational medicine.
 
-<div class="notice">
-<strong>Website under construction.</strong><br>
-More information about research topics, publications,
-and group members will be available soon.
-</div>
+Our research focuses on exploiting geometric, statistical and multiscale structures in mathematical models and data, combining mathematical theory with algorithm development and interdisciplinary applications.
 
 ## Group Leader
 
