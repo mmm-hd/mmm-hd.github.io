@@ -3,6 +3,9 @@ name: Prof. Dr. Stefania Petra
 layout: profile
 role: Group Leader
 photo: assets/images/stefania.webp
+office: Theodor-Kutzer-Ufer 1-3, D-68167 Mannheim (Building 3, Level 4) 
+phone: +49 621 383 9903
+email: petra [at] math.uni-heidelberg [dot] de
 bibtex: publications.bib
 ---
 
@@ -21,5 +24,6 @@ An important aspect of my work is the interplay between mathematical modeling an
 - [Group Publications](https://mmm.math.uni-heidelberg.de/publications.html)
 
 ## Contact
-Email: petra [at] math.uni-heidelberg [dot] de
-Phone: +49 621 383 9903
+
+
+
