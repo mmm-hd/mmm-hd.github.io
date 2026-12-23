@@ -316,12 +316,7 @@ def process_file(filepath, env, source_dir, output_dir, site_tz=None):
     })
 
     # 5. Render template
-    try:
-        template = env.get_template(f"{layout_choice}.tmpl")
-    except Exception:
-        print(f"Warning: Template '{layout_choice}.tmpl' not found. Falling back to 'base.tmpl'.")
-        template = env.get_template("base.tmpl")
-
+    template = env.get_template(f"{layout_choice}.tmpl")
     final_html = template.render(**context)
 
     # 6. Save output as html
@@ -344,7 +339,7 @@ if __name__ == "__main__":
         # Fallback: build everything if no arguments are provided
         for root, dirs, files in os.walk(source_dir):
             for file in files:
-                if file.endswith('.md'):
+                if file.endswith('.md') and not file.startswith('.'):
                     files_to_build.append(os.path.join(root, file))
 
     for f in files_to_build:
