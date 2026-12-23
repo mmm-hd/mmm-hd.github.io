@@ -1,5 +1,7 @@
 /* Define a fallback of 100px just in case JS fails to load */
 :root {
+    --accent: #5a8ab8;
+    --muted: #666666;  /* 5.7:1 on white */
     --header-height: 100px;
     --container-width: 840px;  /* 1010px for 4 columns in .team-grid */
     --sticky-gap: 20px; /* The breathing room between the header and the ToC */
@@ -34,7 +36,7 @@ h2 {
 }
 
 a {
-    color: #5a8ab8;
+    color: var(--accent);
     text-decoration: none;
 }
 
@@ -45,18 +47,8 @@ a:hover {
 .notice {
     margin-top: 30px;
     padding: 15px;
-    border-left: 4px solid #5a8ab8;
+    border-left: 4px solid var(--accent);
     background: #f4f7f8;
-}
-
-.container {
-    max-width: var(--container-width);
-    margin: 20px auto 40px auto;
-    padding: 0 20px;
-    /* Sticky Footer: Allow container to expand and push footer down */
-    flex-grow: 1;
-    width: 100%;
-    box-sizing: border-box;
 }
 
 /* --- Header Styles --- */
@@ -77,7 +69,7 @@ header .logo {
     display: flex;
     align-items: center;
     font-weight: 500;
-    color: #5a8ab8;
+    color: var(--accent);
     font-size: 1.1rem;
 }
 
@@ -116,14 +108,7 @@ header .links a {
 
 header .links a:hover,
 header .links a.active {
-    color: #5a8ab8;
-}
-
-header .search-icon {
-    font-size: 1.1rem;
-    color: #555555;
-    cursor: pointer;
-    margin-left: 10px;
+    color: var(--accent);
 }
 
 /* --- Banner Styles --- */
@@ -143,20 +128,6 @@ header .search-icon {
     text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
 }
 
-.banner-slim {
-    background-color: #5a8ab8; /* Your brand blue */
-    color: #ffffff;
-    padding: 30px 20px; /* Much less padding than the main banner */
-    text-align: center;
-    margin-bottom: 40px;
-}
-
-.banner-slim h1 {
-    font-size: 1.8rem; /* Scaled down from 2.5rem */
-    margin: 0;
-    font-weight: 500;
-}
-
 /* --- Contact Section Styles --- */
 .email-link {
     background: #f4f7f8;
@@ -173,20 +144,9 @@ header .search-icon {
 
 /* --- Publication & List Styles --- */
 
-/* 1. Add breathing room between each paper */
-.container ul {
-    padding-left: 20px; /* Keeps the bullets neat */
-}
-
-.container ul li {
-    margin-bottom: 10px; /* General list spacing */
-    line-height: 1.7;
-    color: #444444; /* Slightly softer text for the main body */
-}
-
-/* 2. Style the specific publication elements */
+/* 1. Style the specific publication elements */
 .publication-list .authors {
-    color: #666666; /* Makes the author list slightly faded */
+    color: var(--muted); /* Makes the author list slightly faded */
 }
 
 .publication-list .title {
@@ -197,7 +157,7 @@ header .search-icon {
     margin-bottom: 20px; /* Specific space between each publication */
 }
 
-/* 3. Turn the [pdf] and [www] links into polished buttons */
+/* 2. Turn the [DOI] and [arXiv] links into polished buttons */
 .pub-btn {
     display: inline-block;
     padding: 2px 10px;
@@ -208,15 +168,15 @@ header .search-icon {
     font-size: 0.85rem;
     font-weight: 600;
     text-decoration: none;
-    color: #5a8ab8;
+    color: var(--accent);
     transition: all 0.2s ease; /* Makes the hover effect smooth */
 }
 
-/* 4. The hover effect for the buttons */
+/* 3. The hover effect for the buttons */
 .pub-btn:hover {
-    background-color: #5a8ab8;
+    background-color: var(--accent);
     color: #ffffff;
-    border-color: #5a8ab8;
+    border-color: var(--accent);
     text-decoration: none;
 }
 
@@ -273,7 +233,7 @@ header .search-icon {
 .team-card .role {
     margin: 0 0 15px 0;
     font-size: 0.85rem;
-    color: #5a8ab8;
+    color: var(--accent);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -345,7 +305,7 @@ header .search-icon {
     gap: 0.1rem;          /* Vertical spacing between items */
     margin-bottom: 20px;
     font-size: 0.9rem;
-    color: #888;
+    color: var(--muted);
 }
 
 .contact-item {
@@ -383,7 +343,7 @@ header .search-icon {
 /* Styling for the Role in the sidebar */
 .sidebar-role {
     font-size: 0.9rem;          /* Distinctly smaller than body text */
-    color: #888;                /* Lighter gray to push it into the background */
+    color: var(--muted);
     margin: 0 0 1.5rem 0;       /* Increased space below the identity block */
     font-weight: 400;
 
@@ -423,11 +383,6 @@ header .search-icon {
     color: #333;
     display: block;
     padding: 8px 0;
-    border-bottom: 1px solid #ddd;
-}
-
-.toc-nav a:last-child {
-    border-bottom: none;
 }
 
 /* Add this wherever your existing .toc-nav styling lives */
@@ -442,15 +397,11 @@ header .search-icon {
 }
 
 /* --- Footer Styles --- */
-footer a {
-    color: inherit;
-}
-
 footer {
     background-color: #f4f7f8;
     border-top: 1px solid #eeeeee;
     padding: 20px 0; /* Adjusted padding */
-    color: #666666;
+    color: var(--muted);
     font-size: 0.85rem;
     /* Sticky Footer: Push footer to bottom */
     margin-top: auto;
@@ -483,15 +434,10 @@ footer {
     margin-bottom: 20px;
     padding-bottom: 8px;
     border-bottom: 1px solid #eeeeee; /* Light grey baseline */
-    color: #5a8ab8; /* Your brand blue */
+    color: var(--accent); /* Your brand blue */
     font-size: 1.6rem;
     font-weight: 500;
     position: relative;
-}
-
-/* Strip top margin for the very first year to align with the text above it */
-.year-heading:first-of-type {
-    margin-top: 30px;
 }
 
 /* --- Publication Links --- */
@@ -550,8 +496,7 @@ footer {
         overflow-y: auto;
     }
 
-    header .links a,
-    header .search-icon {
+    header .links a {
         padding: 12px 20px;
         display: block;
         border-bottom: 1px solid #eeeeee;
@@ -570,19 +515,10 @@ footer {
         font-size: 2rem;
     }
 
-    .banner-slim {
-        margin-bottom: 20px;
-    }
-    
-    .container {
-        margin: 15px auto 30px auto;
-        padding: 0 15px;
-    }
-
     /* 1. Force a strict vertical block stack (No Grid, No Flex) */
     .page-layout {
         display: block;
-        margin: 15px 0 30px 0; /* auto margins would shrink this flex item to its text */
+        margin: 15px 0 30px 0;
         padding: 0 15px;
     }
 
@@ -615,7 +551,7 @@ footer {
         bottom: 20px;
         right: 20px;
         z-index: 1000;
-        background: #5a8ab8; /* Uses your brand blue */
+        background: var(--accent); /* Uses your brand blue */
         color: #ffffff;
         padding: 12px 20px;
         border-radius: 30px; /* Creates the pill shape */
@@ -658,7 +594,6 @@ footer {
     /* Clean up the links inside the mobile popup */
     .toc-nav a {
         padding: 10px 15px;
-        border-bottom: 1px solid #f0f0f0;
     }
 
     /* On mobile screens, stack the left and right text vertically */

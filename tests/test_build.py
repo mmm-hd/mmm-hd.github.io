@@ -77,7 +77,7 @@ def test_contact(tmp_path):
     assert result.returncode == 0, result.stdout
     assert 'data-user="test"' in html
     assert 'data-domain="example.com"' in html
-    assert 'href="../../assets/style.css"' in html
+    assert 'href="../../assets/base.css"' in html
 
 
 def test_html_escaping(tmp_path):

@@ -4,7 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ name or title }} &mdash; MMM</title>
-    <link rel="stylesheet" href="{{ PATH_PREFIX }}assets/style.css">
+    <link rel="stylesheet" href="{{ PATH_PREFIX }}assets/base.css">
+    {% if 'codehilite' in content %}
+    <link rel="stylesheet" href="{{ PATH_PREFIX }}assets/code.css">
+    {% endif %}
     {% if self.page_banner() | trim %}
     <link rel="preload" as="image" href="{{ PATH_PREFIX }}assets/images/mountain_banner.webp" type="image/webp" fetchpriority="high">
     {% endif %}
