@@ -293,6 +293,9 @@ def process_file(filepath, env, source_dir, output_dir, site_tz=None):
         print(f"Info: macros disabled for {routing['filename']}")
 
     md = markdown.Markdown(extensions=extensions)
+    # Convert inline math before Markdown handles backslash escapes (priority 180), which
+    # would break \{ and \_ in formulas, but after code spans (190). l2m4m registers it at 170.
+    md.inlinePatterns.register(md.inlinePatterns['latex-inline'], 'latex-inline', 185)
     html_content = md.convert(post.content)
 
     # 4. Prepare base template context
