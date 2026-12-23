@@ -20,7 +20,7 @@
     {# 1. CAPTURE the main content #}
     {% set inner_html %}
         {% block page_content %}
-            {{ content }}
+            {{ content | safe }}
         {% endblock %}
     {% endset %}
 

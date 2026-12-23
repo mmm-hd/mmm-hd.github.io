@@ -15,7 +15,7 @@
     </div>
 
     <main class="container">
-        {{ content }}
+        {{ content | safe }}
 
         <div class="team-grid">
             {% for person in members %}

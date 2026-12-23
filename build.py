@@ -8,10 +8,10 @@ import subprocess
 from l2m4m import LaTeX2MathMLExtension
 from datetime import datetime, timezone
 from bibtexparser.bparser import BibTexParser
-from bibtexparser.customization import convert_to_unicode
 from html.parser import HTMLParser
 from jinja2 import Environment, FileSystemLoader
 from markdown.blockprocessors import BlockProcessor
+from pylatexenc.latex2text import LatexNodes2Text
 import xml.etree.ElementTree as etree
 
 
@@ -68,7 +68,6 @@ def parse_bibtex(bib_filename):
 
     # By default the parser drops types such as @online and @software
     parser = BibTexParser(ignore_nonstandard_types=False)
-    parser.customization = convert_to_unicode
     entries = bibtexparser.loads(bib_text, parser=parser).entries
 
     # The parser skips malformed entries silently, so compare with the source
@@ -82,6 +81,9 @@ def parse_bibtex(bib_filename):
 
     for pub in entries:
         for key, value in pub.items():
+            # Identifiers and links are not LaTeX text
+            if key not in ['ID', 'ENTRYTYPE', 'doi', 'eprint', 'url']:
+                value = decode_latex(value)
             # Clean up structural newlines and double spaces
             pub[key] = " ".join(value.split())
 
@@ -211,7 +213,7 @@ class UniversalTOCParser(HTMLParser):
 def extract_toc_data(html_content):
     """Parses HTML strictly and returns a list of dictionaries, NOT HTML strings."""
     parser = UniversalTOCParser()
-    parser.feed(html_content)
+    parser.feed(str(html_content))  # plain str instead of the Markup passed by Jinja
     
     # Returns a list like: [{'level': 2, 'id': 'intro', 'text': 'Introduction'}, ...]
     return parser.toc_items
@@ -220,6 +222,7 @@ def extract_toc_data(html_content):
 def setup_environment(template_dir):
     """Initialize and return the Jinja environment."""
     env = Environment(loader=FileSystemLoader(template_dir),
+                      autoescape=True,     # Generated HTML needs "| safe" in the templates
                       trim_blocks=True,    # Removes the first newline after a block
                       lstrip_blocks=True   # Strips tabs and spaces from the start of a line to a block
                       )

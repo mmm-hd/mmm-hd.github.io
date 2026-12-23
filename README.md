@@ -18,7 +18,8 @@ The website has the following components:
     for tables, syntax highlighting, and custom keyword replacement (e.g., swapping [PUBL] and 
     [CONTACT] with rendered HTML).
   * Citation processing (`bibtexparser`): Parses source `BibTeX` files to generate formatted 
-    publication lists to be injected into the templates.
+    publication lists to be injected into the templates. LaTeX accents, commands and simple
+    math in the entries are converted to plain text with `pylatexenc`.
 
 * **Generator**
   * Task management (`dodo.py`): Handles dependency tracking and incremental builds, 

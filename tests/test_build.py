@@ -50,12 +50,17 @@ def test_site_builds(tmp_path):
     assert len(built) == len(pages)
     assert (tmp_path / 'build' / 'assets' / 'base.css').exists()
 
+    publications = (tmp_path / 'build' / 'publications.html').read_text(encoding='utf-8')
+    assert '\\' not in publications
+
 
 def test_publications(tmp_path):
     result, html = build_page(
         tmp_path, '---\ntitle: Pubs\nbibtex: publications.bib\n---\n## Papers\n[PUBL]\n', VALID_BIB)
     assert result.returncode == 0, result.stdout
     assert 'Müller, A.' in html
+    assert 'Valid ℓ Paper on R&amp;D &amp; 50% of &#34;x &lt; y&#34;' in html
+    assert 'Constanţa …' in html
     assert 'https://doi.org/10.1000/a_b' in html
 
 
@@ -67,6 +72,15 @@ def test_contact(tmp_path):
     assert 'data-user="test"' in html
     assert 'data-domain="example.com"' in html
     assert 'href="../../assets/style.css"' in html
+
+
+def test_html_escaping(tmp_path):
+    result, html = build_page(
+        tmp_path, '---\ntitle: R&D <b>\ntoc: true\n---\n## Type `List<int>`\n\nSome *text*\n')
+    assert result.returncode == 0, result.stdout
+    assert '<h1>R&amp;D &lt;b&gt;</h1>' in html
+    assert '>Type List&lt;int&gt;</a>' in html
+    assert '<em>text</em>' in html
 
 
 def test_escapes_in_inline_math(tmp_path):

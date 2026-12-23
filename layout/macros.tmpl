@@ -1,15 +1,14 @@
 {# layout/macros.tmpl #}
 {% macro render_pub_item(pub) %}
-<li style="margin-bottom: 20px;">
-    <span class="authors">{{ pub.author }}</span>
+{% set venue = pub.journal or pub.booktitle or pub.publisher %}
+<li>
+    <span class="authors">{{ pub.author.split(' and ') | join('; ') | replace('; ...', ' et al.') }}</span>
     <strong><span class="title">{{ pub.title }}</span></strong>
 
-    {%- if pub.journal -%}
-        , <em>{{ pub.journal }}</em>
+    {%- if venue -%}
+        , <em>{{ venue }}</em>
     {%- endif -%}
-    {%- if pub.year -%}
-        , {{ pub.year }}
-    {%- endif -%}.
+    , {{ pub.year }}.
 
     <span class="pub-links">
         {% if pub.doi %}

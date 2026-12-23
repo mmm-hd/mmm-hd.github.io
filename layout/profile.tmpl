@@ -14,11 +14,6 @@
     <h1 class="sidebar-name">{{ name or title }}</h1>
 
     {% if role %}
-    <p class="sidebar-role">{{ role }}</p>
+    <p class="sidebar-role">{{ role | safe }}</p>
     {% endif %}
-{% endblock %}
-
-{# 3. Inject the standard text into the parent's main column #}
-{% block page_content %}
-    {{ content }}
 {% endblock %}
