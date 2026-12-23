@@ -1,17 +1,14 @@
 <header>
-    <div class="logo">
-        <img src="{{ PATH_PREFIX }}assets/images/logo_uni_heidelberg.svg" alt="University of Heidelberg Logo">
-    </div>
+    <a class="logo" href="{{ PATH_PREFIX }}index.html">
+        <img src="{{ PATH_PREFIX }}assets/images/logo_uni_heidelberg.svg" alt="Heidelberg University, Mathematical Modelling in Medicine: Home">
+    </a>
 
-    <button type="button" class="menu-icon" id="menu-icon" aria-label="Menu">&#9776;</button>
+    <button type="button" class="menu-icon" id="menu-icon" aria-label="Menu"
+            aria-expanded="false" aria-controls="nav-links">&#9776;</button>
 
-    <nav class="links" id="nav-links">
-        <a href="{{ PATH_PREFIX }}index.html"{% if IS_HOME %} class="active"{% endif %}>Home</a>
-        <a href="{{ PATH_PREFIX }}projects.html"{% if IS_PROJECTS %} class="active"{% endif %}>Projects</a>
-        <a href="{{ PATH_PREFIX }}teaching.html"{% if IS_TEACHING %} class="active"{% endif %}>Teaching</a>
-        <a href="{{ PATH_PREFIX }}team.html"{% if IS_TEAM %} class="active"{% endif %}>Team</a>
-        <a href="{{ PATH_PREFIX }}publications.html"{% if IS_PUBLICATIONS %} class="active"{% endif %}>Publications</a>
-        <a href="{{ PATH_PREFIX }}links.html"{% if IS_LINKS %} class="active"{% endif %}>Links</a>
-        <a href="{{ PATH_PREFIX }}contact.html"{% if IS_CONTACT %} class="active"{% endif %}>Contact</a>
+    <nav class="links" id="nav-links" aria-label="Main">
+        {% for page in ['index', 'projects', 'teaching', 'team', 'publications', 'links', 'contact'] %}
+        <a href="{{ PATH_PREFIX }}{{ page }}.html"{% if SECTION == page %} class="active" aria-current="{{ 'true' if PATH_PREFIX else 'page' }}"{% endif %}>{{ 'Home' if page == 'index' else page | capitalize }}</a>
+        {% endfor %}
     </nav>
 </header>

@@ -90,11 +90,14 @@ header .logo img {
 
 .menu-icon {
     display: none; /* Hidden on desktop */
+    flex-shrink: 0;
+    min-width: 44px;
     padding: 0;
     border: none;
     background: none;
     font: inherit;
     font-size: 1.8rem;
+    text-align: right;
     color: #555555;
     cursor: pointer;
 }
@@ -261,7 +264,7 @@ header .search-icon {
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
-.team-card h3 {
+.team-card h2 {
     margin: 0 0 5px 0;
     font-size: 1.2rem;
     color: #222222;
@@ -294,6 +297,11 @@ header .search-icon {
     padding: 0 20px; /* Padding prevents content from touching screen edges */
 }
 
+.is-team {
+    margin-top: 20px;
+    margin-bottom: 40px;
+}
+
 /* Sidebar placed in the Left Margin (Column 1) */
 .page-sidebar {
     grid-column: 1;
@@ -309,12 +317,12 @@ header .search-icon {
 }
 
 /* Restore natural breathing room for standard pages */
-.page-content h2:first-of-type {
+.page-content > h2:first-of-type {
     margin-top: 1.5rem; 
 }
 
 /* Profile override (optional) */
-.is-profile .page-content h2:first-of-type {
+.is-profile .page-content > h2:first-of-type {
     /* Sucks the header up to align perfectly with the photo in the sidebar */
     margin-top: 0; 
 }
@@ -434,6 +442,10 @@ header .search-icon {
 }
 
 /* --- Footer Styles --- */
+footer a {
+    color: inherit;
+}
+
 footer {
     background-color: #f4f7f8;
     border-top: 1px solid #eeeeee;
@@ -529,9 +541,12 @@ footer {
         padding: 10px 0;
         z-index: 100;
         gap: 0;
+        align-items: stretch; /* The whole row is clickable, not just the text */
 
-        /* Scroll when the entries don't fit below the header (22px padding and border) */
-        max-height: calc(100vh - var(--header-height) - 22px);
+        /* Scroll when the entries don't fit below the header */
+        box-sizing: border-box;
+        max-height: calc(100vh - var(--header-height));
+        max-height: calc(100dvh - var(--header-height));
         overflow-y: auto;
     }
 
@@ -628,11 +643,12 @@ footer {
         border-radius: 8px;
         box-shadow: 0 8px 24px rgba(0,0,0,0.15);
         padding: 10px;
-        width: 200px;
+        width: 222px;
         margin: 0;
-        /* Keep long menus from overflowing the screen or going under the header
-           (75px bottom offset, 22px padding and border, 8px gap) */
-        max-height: min(60vh, calc(100vh - var(--header-height) - 75px - 22px - 8px));
+        box-sizing: border-box;
+        /* At most 60% of the screen, and never under the header (75px bottom offset + 10px gap) */
+        max-height: min(60vh, calc(100vh - var(--header-height) - 85px));
+        max-height: min(60vh, calc(100dvh - var(--header-height) - 85px));
     }
 
     .toc-nav.active {
@@ -655,5 +671,20 @@ footer {
         margin: 0; /* Reset margins for center stacking */
         text-align: center; /* Center both strings when stacked on phones */
         width: 100%;
+    }
+}
+
+/* Phones in landscape: compact header and menu, so that all entries fit */
+@media (max-width: 64em) and (max-height: 500px) {
+    header .logo img {
+        height: 48px;
+    }
+
+    header .links {
+        padding: 0;
+    }
+
+    header .links a {
+        padding: 6px 20px;
     }
 }

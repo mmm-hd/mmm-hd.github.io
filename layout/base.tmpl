@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ name or title }} &mdash; MMM</title>
     <link rel="stylesheet" href="{{ PATH_PREFIX }}assets/style.css">
+    {% if self.page_banner() | trim %}
     <link rel="preload" as="image" href="{{ PATH_PREFIX }}assets/images/mountain_banner.webp" type="image/webp" fetchpriority="high">
+    {% endif %}
 </head>
 <body>
     {% include 'navbar.tmpl' %}
@@ -31,9 +33,10 @@
 
     {# 3. EXTRACT the TOC data #}
     {% set toc_data = inner_html | extract_toc %}
+    {% set show_toc = toc and toc_data %}
 
     {# 4. Render sidebar if TOC *OR* custom content is present #}
-    {% set render_sidebar = (toc and toc_data) or (sidebar_custom | trim) %}
+    {% set render_sidebar = show_toc or (sidebar_custom | trim) %}
 
     {# Notice the injected layout_modifier block below #}
     <div class="page-layout {% block layout_modifier %}{% endblock %}">
@@ -43,12 +46,13 @@
             {# Inject the photo/name here (empty on standard pages) #}
             {{ sidebar_custom }}
             
-            {% if toc and toc_data %}
-            <button type="button" class="toc-toggle" id="toc-toggle">&#9776; Contents</button>
-            <nav class="toc-nav" id="toc-nav">
-                <ul class="toc-list">
+            {% if show_toc %}
+            <button type="button" class="toc-toggle" id="toc-toggle"
+                    aria-expanded="false" aria-controls="toc-nav">&#9776; Contents</button>
+            <nav class="toc-nav" id="toc-nav" aria-label="Contents">
+                <ul>
                     {% for item in toc_data %}
-                        <li class="{% if item.level == 3 %}toc-sub{% endif %}">
+                        <li{% if item.level == 3 %} class="toc-sub"{% endif %}>
                             <a href="#{{ item.id }}">{{ item.text }}</a>
                         </li>
                     {% endfor %}

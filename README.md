@@ -64,7 +64,7 @@ keyword. For example:
 
 ```md
 ---
-title: Jane Doe
+name: Jane Doe
 layout: profile
 role: Team Member
 photo: assets/images/jane.jpg

@@ -50,6 +50,12 @@ def test_site_builds(tmp_path):
     assert len(built) == len(pages)
     assert (tmp_path / 'build' / 'assets' / 'base.css').exists()
 
+    for path in built:
+        with open(path, encoding='utf-8') as f:
+            html = f.read()
+        assert '<title> &mdash;' not in html, path
+        assert html.count('aria-current=') == 1, path
+
     publications = (tmp_path / 'build' / 'publications.html').read_text(encoding='utf-8')
     assert '\\' not in publications
 

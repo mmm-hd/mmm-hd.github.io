@@ -1,62 +1,52 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Element References
-    const menuIcon = document.getElementById('menu-icon');
-    const navLinks = document.getElementById('nav-links');
+    // 1. Popups: a button opens and closes them, a click outside or Escape closes them
+    function setupPopup(button, popup, openClass) {
+        const isOpen = () => popup.classList.contains(openClass);
 
-    const tocToggle = document.getElementById('toc-toggle');
-    const tocNav = document.getElementById('toc-nav');
-
-    // 2. Toggle Main Menu
-    if (menuIcon && navLinks) {
-        menuIcon.addEventListener('click', () => {
-            navLinks.classList.toggle('show-menu');
-        });
-    }
-
-    // 3. Toggle Table of Contents (FAB)
-    if (tocToggle && tocNav) {
-        tocToggle.addEventListener('click', () => {
-            tocNav.classList.toggle('active');
-        });
-
-        // Close ToC when a link is clicked
-        const tocLinks = tocNav.querySelectorAll('a');
-        tocLinks.forEach(link => {
-            link.addEventListener('click', () => {
-                tocNav.classList.remove('active');
-            });
-        });
-    }
-
-    // 4. Click Outside to Close Logic
-    document.addEventListener('click', (event) => {
-
-        // Handle Main Navigation Menu
-        if (navLinks && navLinks.classList.contains('show-menu')) {
-            // If click is NOT inside the menu AND NOT on the hamburger icon
-            if (!navLinks.contains(event.target) && !menuIcon.contains(event.target)) {
-                navLinks.classList.remove('show-menu');
-            }
+        function setOpen(open) {
+            popup.classList.toggle(openClass, open);
+            button.setAttribute('aria-expanded', open);
         }
 
-        // Handle Table of Contents Navigation
-        if (tocNav && tocNav.classList.contains('active')) {
-            // If click is NOT inside the popup AND NOT on the FAB toggle
-            if (!tocNav.contains(event.target) && !tocToggle.contains(event.target)) {
-                tocNav.classList.remove('active');
+        button.addEventListener('click', () => setOpen(!isOpen()));
+
+        document.addEventListener('click', (event) => {
+            if (isOpen() && !popup.contains(event.target) && !button.contains(event.target)) {
+                setOpen(false);
             }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && isOpen()) {
+                setOpen(false);
+                button.focus();
+            }
+        });
+
+        // Links to a heading stay on the page, so close the popup
+        popup.querySelectorAll('a[href^="#"]').forEach(link => {
+            link.addEventListener('click', () => setOpen(false));
+        });
+    }
+
+    setupPopup(document.getElementById('menu-icon'), document.getElementById('nav-links'), 'show-menu');
+
+    const tocToggle = document.getElementById('toc-toggle');
+    if (tocToggle) { // Only pages with a table of contents have one
+        setupPopup(tocToggle, document.getElementById('toc-nav'), 'active');
+    }
+
+    // 2. Email links: assemble the address from its two parts.
+    // Only stops simple harvesters, the parts are in the page source.
+    document.querySelectorAll('[data-user][data-domain]').forEach(link => {
+        const user   = link.getAttribute('data-user');
+        const domain = link.getAttribute('data-domain');
+        if (user && domain) {
+            link.href = "mailto:" + user + "@" + domain;
         }
     });
 
-    // 5. Email Obfuscation (safe from bots)
-    const emailElement = document.getElementById("secure-email");
-    if (emailElement) {
-        const user   = emailElement.getAttribute('data-user')
-        const domain = emailElement.getAttribute('data-domain');
-        emailElement.href   = "mailto:" + user + "@" + domain;
-    }
-
-    // 6. Dynamic Header Height Calculation
+    // 3. Dynamic Header Height Calculation
     const header = document.querySelector('header');
 
     function updateHeaderHeight() {

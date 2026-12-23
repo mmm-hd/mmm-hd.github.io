@@ -1,12 +1,12 @@
 {% extends "base.tmpl" %}
 
-{# 1. Clear the banner so it doesn't show on profile pages #}
+{# Clear the banner so it doesn't show on profile pages #}
 {% block page_banner %}{% endblock %}
 
-{# 1. Inject the profile CSS modifier into the parent's grid #}
+{# Inject the profile CSS modifier into the parent's grid #}
 {% block layout_modifier %}is-profile{% endblock %}
 
-{# 2. Inject the profile photo and data into the parent's sidebar #}
+{# Inject the profile photo and data into the parent's sidebar #}
 {% block sidebar_content %}
     <img src="{{ PATH_PREFIX }}{{ photo | default('assets/images/placeholder.jpeg') }}"
          alt="{{ name or title }}" class="page-photo">

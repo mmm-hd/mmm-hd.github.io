@@ -287,11 +287,7 @@ def process_file(filepath, env, source_dir, output_path, site_tz=None):
         'toc': use_toc,
         'PATH_PREFIX': path_prefix,
         'BUILD_DATE': last_modified.astimezone(site_tz).strftime("%B %d, %Y"),
-        'IS_HOME': page == 'index.md',
-        'IS_PROJECTS': 'projects.md' in page,
-        'IS_TEACHING': 'teaching.md' in page,
-        'IS_TEAM': 'team.md' in page or 'team/' in page,
-        'IS_PUBLICATIONS': 'publications.md' in page,
+        'SECTION': os.path.splitext(page.split('/')[0])[0],  # 'team' for team.md and team/*
     })
 
     # 5. Render template
