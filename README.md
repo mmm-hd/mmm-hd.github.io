@@ -71,7 +71,7 @@ Something about myself...
 ## Research
 Something about my research...
 
-Something about my [cats...](http.cat/300)
+Something about my [cats...](https://http.cat/300)
 
 ## Publications
 [PUBL]
@@ -153,10 +153,11 @@ After making your changes in `md/...`, build the HTML files:
 # Build the website
 cd mmm-hd.github.io
 doit
+cp -r assets build/
 
 # Browser preview (optional: open a browser in localhost:8080 
 # while this command is running)
-python -m http.server 8080
+python -m http.server 8080 -d build
 ```
 
 Now you can push the changes to the repository:
