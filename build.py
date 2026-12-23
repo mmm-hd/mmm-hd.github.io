@@ -301,6 +301,8 @@ def process_file(filepath, env, source_dir, output_dir, site_tz=None):
         'IS_TEACHING': 'teaching.md' in norm_path,
         'IS_TEAM': 'team.md' in norm_path or 'team/' in norm_path,
         'IS_PUBLICATIONS': 'publications.md' in norm_path,
+        'IS_LINKS': 'links.md' in norm_path,
+        'IS_CONTACT': 'contact.md' in norm_path,
     })
 
     # 5. Render template
