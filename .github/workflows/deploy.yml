@@ -4,10 +4,16 @@ on:
   push:
     branches:
       - main  # Trigger deployment when pushing to the main branch
+  pull_request: # Test and build only, see the condition of the deploy step
   workflow_dispatch: # Allows you to trigger the build manually from the Actions tab
 
 permissions:
   contents: write  # Required for the deployment step to push to gh-pages
+
+# One run per branch at a time, so that an older run cannot overwrite a newer deployment
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -24,24 +30,22 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip' # Automatically caches pip dependencies for faster builds
+          cache-dependency-path: 'requirements*.txt'
 
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Run Tests
+        run: python -m pytest
 
       - name: Build Site with Doit
-        run: |
-          # We run 'doit clean' to ensure the CI environment starts from zero
-          # and then 'doit' to execute the specialized builds we configured.
-          doit clean
-          doit
-      
-      - name: Copy assets into build
-        run: cp -r assets build/
+        run: doit
 
       - name: Deploy to GitHub Pages
-        uses: JamesIves/github-pages-deploy-action@v4
+        if: github.ref == 'refs/heads/main'
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           folder: build # The root directory where your .html files are generated
           branch: gh-pages # The branch the site will be deployed to

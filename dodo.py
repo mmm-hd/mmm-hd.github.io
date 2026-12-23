@@ -1,25 +1,22 @@
+import glob
 import os
+import shutil
 import frontmatter
 from build import setup_environment, process_file
 from doit import get_var
 from zoneinfo import ZoneInfo
 
-# Show the warnings of build.py
-DOIT_CONFIG = {'verbosity': 2}
+# verbosity 2: show warnings; continue: report every broken page, not only the first
+DOIT_CONFIG = {'verbosity': 2, 'continue': True}
 
 # get_var(key, default_value)
 SOURCE_DIR = get_var('source', 'md')
 OUTPUT_DIR = get_var('output', 'build')
 LAYOUT_DIR = get_var('layout', 'layout')
+ASSETS_DIR = 'assets'
 
 # Define canonical site timezone
 SITE_TZ = ZoneInfo("Europe/Berlin")
-
-# Templates that affect the entire website
-COMMON_TEMPLATES = ['navbar.tmpl', 'footer.tmpl', 'contact.tmpl', 'macros.tmpl', 'pub_list.tmpl']
-
-EXTENDS = {'publications.tmpl': 'base.tmpl',
-           'profile.tmpl': 'base.tmpl'}
 
 
 def task_html():
@@ -27,61 +24,46 @@ def task_html():
 
     env = setup_environment(LAYOUT_DIR)
 
-    for root, dirs, files in os.walk(SOURCE_DIR):
-        for file in files:
-            # Skip hidden files, e.g. Emacs lock files (.#index.md)
-            if file.endswith('.md') and not file.startswith('.'):
-                md_path   = os.path.join(root, file)
-                rel_path  = os.path.relpath(md_path, SOURCE_DIR)
-                html_path = os.path.join(OUTPUT_DIR, rel_path.replace('.md', '.html'))
+    # A full build takes seconds: rebuild every page if a template or the generator changes
+    common_deps = sorted(glob.glob(os.path.join(LAYOUT_DIR, '*.tmpl'))) + ['build.py', 'dodo.py']
 
-                # Retrieve used layout (template) from markdown file
-                try:
-                    post = frontmatter.load(md_path)
-                    layout_choice = post.get('layout', 'base')
-                    bib_filename  = post.get('bibtex')
+    # glob skips names starting with a dot, e.g. Emacs lock files (.#index.md)
+    for md_path in sorted(glob.glob(os.path.join(SOURCE_DIR, '**', '*.md'), recursive=True)):
+        rel_path  = os.path.relpath(md_path, SOURCE_DIR)
+        html_path = os.path.join(OUTPUT_DIR, os.path.splitext(rel_path)[0] + '.html')
+        deps      = [md_path] + common_deps
 
-                    # Resolve the file relative to the current markdown file
-                    if bib_filename:
-                        md_dir   = os.path.dirname(md_path)
-                        bib_path = os.path.normpath(os.path.join(md_dir, bib_filename))
-                    else:
-                        bib_path = None
+        # Track the BibTeX file, relative to the Markdown file. doit fails if it is missing.
+        try:
+            bib_filename = frontmatter.load(md_path).get('bibtex')
+        except Exception as e:
+            raise ValueError(f"{md_path}: invalid front matter: {e}") from e
+        if bib_filename:
+            deps.append(os.path.normpath(os.path.join(os.path.dirname(md_path), bib_filename)))
 
-                except Exception as e:
-                    print(f"Warning: Failed to parse frontmatter for {md_path}")
-                    print(f"Error: {e}")
+        yield {
+            'name': md_path,
+            'actions': [(process_file, [md_path, env, SOURCE_DIR, html_path, SITE_TZ])],
+            'file_dep': deps,
+            'targets': [html_path],
+            'clean': True,
+        }
 
-                    layout_choice = 'base'
-                    bib_path = None
 
-                # 1. Track the Markdown file and the generator as input
-                deps = [md_path, 'build.py']
+def copy_assets():
+    """Replace the assets in the output directory, so that deleted files disappear."""
+    target = os.path.join(OUTPUT_DIR, 'assets')
+    shutil.rmtree(target, ignore_errors=True)
+    shutil.copytree(ASSETS_DIR, target, ignore=shutil.ignore_patterns('.*'))
 
-                # 2. Track the common templates (header, footer)
-                for common in COMMON_TEMPLATES:
-                    layout_tmpl_path = os.path.join(LAYOUT_DIR, common)
-                    deps.append(layout_tmpl_path)
-                        
-                # 3. Track the used layout template
-                layout_tmpl_path = os.path.join(LAYOUT_DIR, f"{layout_choice}.tmpl")
-                if layout_tmpl_path not in deps and os.path.exists(layout_tmpl_path):
-                    deps.append(layout_tmpl_path)
 
-                # Track dependent templates
-                for key in EXTENDS.keys():
-                    layout_tmpl_path = os.path.join(LAYOUT_DIR, key)
-                    if layout_tmpl_path in deps:
-                        deps.append(os.path.join(LAYOUT_DIR, EXTENDS[key]))
-
-                # 4. Track the BibTeX file if one is specified
-                if bib_path and os.path.exists(bib_path):
-                    deps.append(bib_path)
-
-                yield {
-                    'name': md_path,
-                    'actions': [(process_file, [md_path, env, SOURCE_DIR, OUTPUT_DIR, SITE_TZ])],
-                    'file_dep': deps,
-                    'targets': [html_path],
-                    'clean': True,
-                }
+def task_assets():
+    """Copy stylesheets, scripts, images and PDFs."""
+    files = [path for path in sorted(glob.glob(os.path.join(ASSETS_DIR, '**'), recursive=True))
+             if os.path.isfile(path)]
+    return {
+        'actions': [copy_assets],
+        'file_dep': files,
+        'targets': [os.path.join(OUTPUT_DIR, path) for path in files],
+        'clean': True,
+    }

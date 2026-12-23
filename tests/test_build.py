@@ -1,209 +1,112 @@
+import glob
 import os
-import tempfile
-import pytest
-import datetime
+import subprocess
 import sys
-from jinja2 import Environment, DictLoader
-import textwrap
 
-# Add the project root (the parent directory of 'tests') to the Python path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+import pytest
 
-# Import the function you want to test from your main script
-# Assuming your script is named build.py
-from build import process_file
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 
-@pytest.fixture
-def build_env():
-    """Sets up temporary directories and an in-memory Jinja2 environment."""
-    with tempfile.TemporaryDirectory() as source_dir, \
-         tempfile.TemporaryDirectory() as output_dir:
-        
-        # Create dummy templates in memory, injecting context variables for testing
-        templates = {
-            'base.tmpl': 'HOME:{{ IS_HOME }}|TEAM:{{ IS_TEAM }}|PREFIX:{{ PATH_PREFIX }}|CONTENT:{{ content }}',
-            'contact.tmpl': '<div class="contact-mock">{{ email }}</div>',
-            'pub_list.tmpl': '<ul class="pub-mock">{% for pub in publications %}<li>{{ pub.title }}</li>{% endfor %}</ul>'
-        }
+VALID_BIB = """\
+@article{valid2026,
+  title = {Valid {$\\ell$} Paper on R\\&D & 50% of "x < y"},
+  author = {M{\\"u}ller, A.},
+  journal = {Constan\\c ta \\dots},
+  year = {2026},
+  doi = {10.1000/a_b}
+}
+"""
 
-        env = Environment(loader=DictLoader(templates))
-        
-        # We also need a dummy timezone object since your function accepts site_tz
-        dummy_tz = datetime.timezone.utc
-        
-        yield source_dir, output_dir, env, dummy_tz
 
-def test_missing_bibtex_file_injects_error(build_env):
-    source_dir, output_dir, env, site_tz = build_env
-    
-    # 1. Setup input Markdown
-    md_content = textwrap.dedent("""\
-    ---
-    title: Test Page
-    bibtex: fake.bib
-    ---
-    # Publications
-    [PUBL]
-    """)
-    filepath = os.path.join(source_dir, 'test.md')
-    with open(filepath, 'w') as f:
-        f.write(md_content)
+def run_doit(tmp_path, source):
+    """Run the real dodo.py with the real templates, but write to a temporary directory."""
+    return subprocess.run(
+        [sys.executable, '-m', 'doit', 'run', '--db-file', str(tmp_path / 'doit.db'),
+         f'source={source}', f'output={tmp_path / "build"}'],
+        cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
-    # 2. Execute the function
-    process_file(filepath, env, source_dir, output_dir, site_tz)
 
-    # 3. Assert the output
-    output_path = os.path.join(output_dir, 'test.html')
-    assert os.path.exists(output_path)
-    
-    with open(output_path, 'r') as f:
-        html = f.read()
-        
-    # Check for the specific error box injected by process_file
-    assert "The specified BibTeX file <code>fake.bib</code> could not be found" in html
+def build_page(tmp_path, text, bib=None, name='page.md'):
+    """Build a single page. Returns the doit result and the HTML (None if not written)."""
+    page = tmp_path / 'md' / name
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(text, encoding='utf-8')
+    if bib is not None:
+        (page.parent / 'publications.bib').write_text(bib, encoding='utf-8')
 
-def test_routing_home_page(build_env):
-    source_dir, output_dir, env, site_tz = build_env
+    result = run_doit(tmp_path, tmp_path / 'md')
+    html_path = tmp_path / 'build' / name.replace('.md', '.html')
+    html = html_path.read_text(encoding='utf-8') if html_path.exists() else None
+    return result, html
 
-    # Setup index.md at the root
-    filepath = os.path.join(source_dir, 'index.md')
-    with open(filepath, 'w') as f:
-        f.write("---\ntitle: Home\n---\nWelcome")
 
-    process_file(filepath, env, source_dir, output_dir, site_tz)
+def test_site_builds(tmp_path):
+    """The content of the repository builds without errors, and assets are copied."""
+    result = run_doit(tmp_path, 'md')
+    assert result.returncode == 0, result.stdout
 
-    output_path = os.path.join(output_dir, 'index.html')
-    with open(output_path, 'r') as f:
-        html = f.read()
+    pages = glob.glob(os.path.join(ROOT, 'md', '**', '*.md'), recursive=True)
+    built = glob.glob(str(tmp_path / 'build' / '**' / '*.html'), recursive=True)
+    assert len(built) == len(pages)
+    assert (tmp_path / 'build' / 'assets' / 'base.css').exists()
 
-    # Assert it is recognized as the home page and has no path prefix
-    assert "HOME:True" in html
-    assert "PREFIX:|" in html
 
-def test_routing_nested_team_page(build_env):
-    source_dir, output_dir, env, site_tz = build_env
+def test_publications(tmp_path):
+    result, html = build_page(
+        tmp_path, '---\ntitle: Pubs\nbibtex: publications.bib\n---\n## Papers\n[PUBL]\n', VALID_BIB)
+    assert result.returncode == 0, result.stdout
+    assert 'Müller, A.' in html
+    assert 'https://doi.org/10.1000/a_b' in html
 
-    # Create a nested directory structure: team/researchers/
-    team_dir = os.path.join(source_dir, 'team', 'researchers')
-    os.makedirs(team_dir)
 
-    filepath = os.path.join(team_dir, 'smith.md')
-    with open(filepath, 'w') as f:
-        f.write("---\ntitle: Smith\n---\nProfile content")
+def test_contact(tmp_path):
+    result, html = build_page(
+        tmp_path, '---\ntitle: T\nemail: test@example.com\n---\n## Contact\n[CONTACT]\n',
+        name='team/test/index.md')
+    assert result.returncode == 0, result.stdout
+    assert 'data-user="test"' in html
+    assert 'data-domain="example.com"' in html
+    assert 'href="../../assets/style.css"' in html
 
-    process_file(filepath, env, source_dir, output_dir, site_tz)
 
-    # Read the output from the corresponding nested build directory
-    output_path = os.path.join(output_dir, 'team', 'researchers', 'smith.html')
-    with open(output_path, 'r') as f:
-        html = f.read()
+def test_escapes_in_inline_math(tmp_path):
+    result, html = build_page(
+        tmp_path, '---\ntitle: T\n---\nThe set $\\{a\\_b\\}$, code `$x$` and \\*no emphasis\\*\n')
+    assert result.returncode == 0, result.stdout
+    assert '&#x0007B;' in html and '&#x0005F;' in html and '&#x0007D;' in html
+    assert '<code>$x$</code> and *no emphasis*' in html
 
-    # Assert it triggers the TEAM flag and calculates a depth of 2 (../../)
-    assert "TEAM:True" in html
-    assert "PREFIX:../../|" in html
 
-def test_contact_macro_renders_when_present(build_env):
-    source_dir, output_dir, env, site_tz = build_env
+def test_macros_can_be_disabled(tmp_path):
+    result, html = build_page(tmp_path, '---\ntitle: T\nrender_macros: false\n---\nUse [PUBL] here\n')
+    assert result.returncode == 0, result.stdout
+    assert 'Use [PUBL] here' in html
 
-    # Markdown contains the macro and frontmatter contains the data
-    md_content = textwrap.dedent("""\
-    ---
-    email: test@example.com
-    ---
-    Here is my contact info:
-    
-    [CONTACT]
-    """)
-    filepath = os.path.join(source_dir, 'contact_present.md')
-    with open(filepath, 'w') as f:
-        f.write(md_content)
 
-    process_file(filepath, env, source_dir, output_dir, site_tz)
+def test_hidden_files_are_skipped(tmp_path):
+    (tmp_path / 'md').mkdir()
+    os.symlink('user@host.1234', tmp_path / 'md' / '.#page.md')
+    result, html = build_page(tmp_path, '---\ntitle: T\n---\nText\n')
+    assert result.returncode == 0, result.stdout
 
-    output_path = os.path.join(output_dir, 'contact_present.html')
-    with open(output_path, 'r') as f:
-        html = f.read()
 
-    # Assert the dummy contact template was rendered with the frontmatter data
-    assert '<div class="contact-mock">test@example.com</div>' in html
-
-def test_contact_macro_ignored_when_absent(build_env):
-    source_dir, output_dir, env, site_tz = build_env
-
-    # Frontmatter contains data, but the macro is NOT in the Markdown
-    md_content = textwrap.dedent("""\
-    ---
-    email: test@example.com
-    ---
-    Just some regular text here.
-    """)
-    filepath = os.path.join(source_dir, 'contact_absent.md')
-    with open(filepath, 'w') as f:
-        f.write(md_content)
-
-    process_file(filepath, env, source_dir, output_dir, site_tz)
-
-    output_path = os.path.join(output_dir, 'contact_absent.html')
-    with open(output_path, 'r') as f:
-        html = f.read()
-
-    # Assert the contact template was NOT rendered
-    assert '<div class="contact-mock">' not in html
-
-def test_missing_macro_warning(build_env):
-    source_dir, output_dir, env, site_tz = build_env
-    md_content = textwrap.dedent("""\
-    ---
-    title: Test Page
-    ---
-    # Publications
-    [PUBL]
-    """)
-    filepath = os.path.join(source_dir, 'test.md')
-    with open(filepath, 'w', encoding='utf-8') as f:
-        f.write(md_content)
-
-    process_file(filepath, env, source_dir, output_dir, site_tz)
-
-    with open(os.path.join(output_dir, 'test.html'), 'r') as f:
-        html = f.read()
-    assert "no <code>bibtex</code> file was defined" in html
-
-def test_publications_render_success(build_env):
-    source_dir, output_dir, env, site_tz = build_env
-
-    # 1. Create a dummy bib file - NO leading spaces!
-    bib_content = textwrap.dedent("""\
-    @article{test2026,
-    title = {Test Paper},
-    author = {Doe, John},
-    year = {2026}
-    }""")
-
-    bib_path = os.path.join(source_dir, 'publications.bib')
-    with open(bib_path, 'w', encoding='utf-8') as f:
-        f.write(bib_content)
-
-    # 2. Create MD file using ONLY the 'bibtex' key
-    md_content = textwrap.dedent("""\
-    ---
-    title: Pubs
-    bibtex: publications.bib
-    ---
-    [PUBL]
-    """)
-    filepath = os.path.join(source_dir, 'publications.md')
-    with open(filepath, 'w', encoding='utf-8') as f:
-        f.write(md_content)
-
-    # 3. Build
-    process_file(filepath, env, source_dir, output_dir, site_tz)
-
-    # 4. Assert
-    output_path = os.path.join(output_dir, 'publications.html')
-    with open(output_path, 'r', encoding='utf-8') as f:
-        html = f.read()
-
-    # We check for the content. Since the mock template renders the list
-    # as strings, we look for the key parts of that string.
-    assert "Test Paper" in html
+@pytest.mark.parametrize('text, bib, message', [
+    ('---\nbibtex: publications.bib\n---\n[PUBL]\n', None, 'publications.bib'),
+    ('---\ntitle: T\n---\n[PUBL]\n', None, "no 'bibtex' file is specified"),
+    ('---\ntitle: T\nemail: a@b.de\n---\nText\n[CONTACT]\n', None, 'need blank lines'),
+    ('---\ntitle: T\nlayout: missing\n---\nText\n', None, 'missing.tmpl'),
+    ('---\ntitle: a: b\n---\nText\n', None, 'page.md: invalid front matter'),
+    ('---\ntitle: T\n---\nThe energy $$E = mc^2$$ is known.\n', None, 'needs blank lines'),
+    ('---\nbibtex: publications.bib\n---\n[PUBL]\n',
+     VALID_BIB + '@article{broken2026,\n  title = {No closing brace,\n  year = {2026}\n}\n', 'broken2026'),
+    ('---\nbibtex: publications.bib\n---\n[PUBL]\n',
+     '@article{noyear,\n  title = {T},\n  author = {A}\n}\n', "'noyear' has no 'year'"),
+    ('---\nemail: a [at] b.de\n---\n[CONTACT]\n', None, 'not of the form user@domain'),
+    ('---\nbibtex: publications.bib\n---\n[PUBL]\n',
+     VALID_BIB.replace('10.1000/a_b', 'https://arxiv.org/abs/2401.01234'), "must start with '10.'"),
+])
+def test_errors_fail_the_build(tmp_path, text, bib, message):
+    result, html = build_page(tmp_path, text, bib)
+    assert result.returncode != 0, result.stdout
+    assert message in result.stdout
+    assert html is None

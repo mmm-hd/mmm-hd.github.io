@@ -1,7 +1,11 @@
 .DS_Store
 .idea/
 .vscode/
-.doit.db.db
+.venv/
+.doit.db*
+.pytest_cache/
 __pycache__
-*~
 build/
+*~
+.#*
+\#*#
