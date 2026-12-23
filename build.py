@@ -9,8 +9,8 @@ import subprocess
 from l2m4m import LaTeX2MathMLExtension
 from datetime import datetime, timezone
 from bibtexparser.bparser import BibTexParser
-from bibtexparser.customization import convert_to_unicode
 from jinja2 import Environment, FileSystemLoader
+from pylatexenc.latex2text import LatexNodes2Text
 
 # Markdown extension imports
 from markdown.extensions import Extension
@@ -64,22 +64,29 @@ class MacroExtension(markdown.Extension):
         )
 
 
+def decode_latex(text):
+    """Convert LaTeX accents, commands and simple math to plain Unicode text."""
+    # A bare % would start a LaTeX comment, a bare & would become a space
+    text = re.sub(r'(?<!\\)([%&])', r'\\\1', text)
+    return LatexNodes2Text().latex_to_text(text)
+
+
 def parse_bibtex(bib_filename):
     with open(bib_filename, 'r', encoding='utf-8') as bib_file:
-        # 1. Initialize the custom parser
-        parser = BibTexParser()
+        # 1. Initialize the custom parser (by default it drops types such as @online)
+        parser = BibTexParser(ignore_nonstandard_types=False)
 
-        # 2. Assign the unicode conversion rule
-        parser.customization = convert_to_unicode
-
-        # 3. Load the database using the custom parser
+        # 2. Load the database using the custom parser
         bib_database = bibtexparser.load(bib_file, parser=parser)
         all_pubs = sorted(bib_database.entries, key=lambda x: x.get('year', '0'), reverse=True)
 
-        # 4. Clean up structural newlines and double spaces
+        # 3. Decode LaTeX, clean up structural newlines and double spaces
         for pub in all_pubs:
             for key, value in pub.items():
                 if isinstance(value, str):
+                    # Identifiers and links are not LaTeX text
+                    if key not in ['ID', 'ENTRYTYPE', 'doi', 'eprint', 'url']:
+                        value = decode_latex(value)
                     # We no longer need to manually strip '{' and '}' here!
                     clean_val = value.replace('\n', ' ').strip()
                     pub[key] = " ".join(clean_val.split())
