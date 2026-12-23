@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 6. Dynamic Header Height Calculation
-    const header = document.querySelector('.header');
+    const header = document.querySelector('header');
 
     function updateHeaderHeight() {
         if (header) {
