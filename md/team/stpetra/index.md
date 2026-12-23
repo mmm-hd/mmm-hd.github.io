@@ -5,7 +5,7 @@ role: Group Leader
 photo: assets/images/stefania.webp
 office:  Theodor-Kutzer-Ufer 1-3, D-68167 Mannheim (Building 3, Level 4) 
 phone:   +49 621 383 9903
-email:   petra [at] math.uni-heidelberg [dot] de
+email:   petra@math.uni-heidelberg.de
 bibtex: publications.bib
 ---
 

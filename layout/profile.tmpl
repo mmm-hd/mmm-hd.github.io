@@ -9,9 +9,9 @@
 {# 2. Inject the profile photo and data into the parent's sidebar #}
 {% block sidebar_content %}
     <img src="{{ PATH_PREFIX }}{{ photo | default('assets/images/placeholder.jpeg') }}"
-         alt="{{ title | default('placeholder') }}" class="page-photo">
+         alt="{{ name or title }}" class="page-photo">
 
-    <h1 class="sidebar-name">{{ name }}</h1>
+    <h1 class="sidebar-name">{{ name or title }}</h1>
 
     {% if role %}
     <p class="sidebar-role">{{ role }}</p>

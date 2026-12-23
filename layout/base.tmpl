@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ title }} &mdash; MMM</title>
+    <title>{{ name or title }} &mdash; MMM</title>
     <link rel="stylesheet" href="{{ PATH_PREFIX }}assets/style.css">
     <link rel="preload" as="image" href="{{ PATH_PREFIX }}assets/images/mountain_banner.webp" type="image/webp" fetchpriority="high">
 </head>
@@ -44,7 +44,7 @@
             {{ sidebar_custom }}
             
             {% if toc and toc_data %}
-            <div class="toc-toggle" id="toc-toggle">&#9776; Contents</div>
+            <button type="button" class="toc-toggle" id="toc-toggle">&#9776; Contents</button>
             <nav class="toc-nav" id="toc-nav">
                 <ul class="toc-list">
                     {% for item in toc_data %}

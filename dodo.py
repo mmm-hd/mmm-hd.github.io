@@ -4,6 +4,9 @@ from build import setup_environment, process_file
 from doit import get_var
 from zoneinfo import ZoneInfo
 
+# Show the warnings of build.py
+DOIT_CONFIG = {'verbosity': 2}
+
 # get_var(key, default_value)
 SOURCE_DIR = get_var('source', 'md')
 OUTPUT_DIR = get_var('output', 'build')
@@ -13,7 +16,7 @@ LAYOUT_DIR = get_var('layout', 'layout')
 SITE_TZ = ZoneInfo("Europe/Berlin")
 
 # Templates that affect the entire website
-COMMON_TEMPLATES = ['navbar.tmpl', 'footer.tmpl', 'contact.tmpl']
+COMMON_TEMPLATES = ['navbar.tmpl', 'footer.tmpl', 'contact.tmpl', 'macros.tmpl', 'pub_list.tmpl']
 
 EXTENDS = {'publications.tmpl': 'base.tmpl',
            'profile.tmpl': 'base.tmpl'}
@@ -26,7 +29,8 @@ def task_html():
 
     for root, dirs, files in os.walk(SOURCE_DIR):
         for file in files:
-            if file.endswith('.md'):
+            # Skip hidden files, e.g. Emacs lock files (.#index.md)
+            if file.endswith('.md') and not file.startswith('.'):
                 md_path   = os.path.join(root, file)
                 rel_path  = os.path.relpath(md_path, SOURCE_DIR)
                 html_path = os.path.join(OUTPUT_DIR, rel_path.replace('.md', '.html'))
@@ -51,8 +55,8 @@ def task_html():
                     layout_choice = 'base'
                     bib_path = None
 
-                # 1. Track the Markdown file as input
-                deps = [md_path]
+                # 1. Track the Markdown file and the generator as input
+                deps = [md_path, 'build.py']
 
                 # 2. Track the common templates (header, footer)
                 for common in COMMON_TEMPLATES:

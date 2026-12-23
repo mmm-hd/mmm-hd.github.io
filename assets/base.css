@@ -90,6 +90,10 @@ header .logo img {
 
 .menu-icon {
     display: none; /* Hidden on desktop */
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
     font-size: 1.8rem;
     color: #555555;
     cursor: pointer;
@@ -294,7 +298,7 @@ header .search-icon {
 .page-sidebar {
     grid-column: 1;
     justify-self: end; /* Aligns the sidebar to the right edge of the margin */
-    width: 100%;
+    width: 250px; /* A fixed width, so that the column cannot be squeezed */
     max-width: 250px;
     height: 100%; /* Allows the sidebar track to stretch to the bottom of the content */
 }
@@ -525,6 +529,10 @@ footer {
         padding: 10px 0;
         z-index: 100;
         gap: 0;
+
+        /* Scroll when the entries don't fit below the header (22px padding and border) */
+        max-height: calc(100vh - var(--header-height) - 22px);
+        overflow-y: auto;
     }
 
     header .links a,
@@ -559,7 +567,7 @@ footer {
     /* 1. Force a strict vertical block stack (No Grid, No Flex) */
     .page-layout {
         display: block;
-	margin: 15px auto 30px auto;
+        margin: 15px 0 30px 0; /* auto margins would shrink this flex item to its text */
         padding: 0 15px;
     }
 
@@ -598,6 +606,7 @@ footer {
         border-radius: 30px; /* Creates the pill shape */
         border: none;
         box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        font: inherit;
         font-weight: 600;
         font-size: 1rem;
         cursor: pointer;
@@ -621,7 +630,9 @@ footer {
         padding: 10px;
         width: 200px;
         margin: 0;
-        max-height: 60vh;  /* <-- Keep long menus from overflowing the menu */
+        /* Keep long menus from overflowing the screen or going under the header
+           (75px bottom offset, 22px padding and border, 8px gap) */
+        max-height: min(60vh, calc(100vh - var(--header-height) - 75px - 22px - 8px));
     }
 
     .toc-nav.active {
